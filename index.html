@@ -1284,9 +1284,35 @@
     return true;
   }
 
+  function buildBookingMessage() {
+    var pickup = fieldVal('wPickup') || '—';
+    var dropoff = fieldVal('wDropoff') || '—';
+    var date = formatDate(fieldVal('wDate')) || '—';
+    var time = formatTime(fieldVal('wTime')) || '—';
+    var vehicle = vehicleNames[fieldVal('wVehicle')] || '—';
+    var zone = tripZone().label;
+    var name = fieldVal('wName') || '—';
+    var phone = fieldVal('wPhone') || '—';
+    var notes = fieldVal('wNotes');
+    var pricing = calcPricing();
+
+    var msg = "Hi, I'd like to book a ride with Protech.\n" +
+      "Route: " + pickup + " → " + dropoff + "\n" +
+      "Zone rate: " + zone + "\n" +
+      "Date & time: " + date + " · " + time + "\n" +
+      "Vehicle: " + vehicle + "\n" +
+      "Passengers: " + counts.wAdults + " adults, " + counts.wChildren + " children\n" +
+      "Name: " + name + " · Phone: " + phone +
+      (notes ? "\nNotes: " + notes : "") +
+      "\nEstimated total: " + money(pricing.total);
+
+    return msg;
+  }
+
   nextBtn.addEventListener('click', function () {
     if (currentStep === 3) {
-      alert('Sample form — connect to a real backend, email, or WhatsApp integration to receive this booking request.');
+      var msg = buildBookingMessage();
+      window.location.href = 'sms:+15618146559?body=' + encodeURIComponent(msg);
       return;
     }
     if (!validateStep(currentStep)) return;
